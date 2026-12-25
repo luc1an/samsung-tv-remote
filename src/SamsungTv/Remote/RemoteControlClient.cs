@@ -1,4 +1,5 @@
 using System.Net.WebSockets;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.Json;
 
@@ -44,18 +45,41 @@ public sealed class RemoteControlClient : IAsyncDisposable
     /// </summary>
     public async Task<bool> ConnectAutoAsync(CancellationToken ct = default)
     {
+        Exception legacyFailure;
+
         try
         {
             await ConnectAsync(secure: false, ct).ConfigureAwait(false);
             return true;
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
+            legacyFailure = ex;
             await DisposeSocketAsync().ConfigureAwait(false);
         }
 
-        await ConnectAsync(secure: true, ct).ConfigureAwait(false);
-        return true;
+        try
+        {
+            await ConnectAsync(secure: true, ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception secureFailure) when (!ct.IsCancellationRequested)
+        {
+            await DisposeSocketAsync().ConfigureAwait(false);
+
+            // Both transports failed, so there are two stories to tell and only one gets
+            // reported. A rejection on the legacy transport is the more useful one: the TV
+            // answered, spoke the protocol and said no. Reporting the secure failure instead
+            // turns that into "unable to connect to the remote server", which sends you
+            // hunting the network for a problem that is actually sitting on the screen.
+            if (legacyFailure is UnauthorizedAccessException)
+                ExceptionDispatchInfo.Capture(legacyFailure).Throw();
+
+            throw new InvalidOperationException(
+                $"Neither remote-control transport would open. ws://{_host}:8001 — "
+                + $"{legacyFailure.Message} wss://{_host}:8002 — {secureFailure.Message}",
+                secureFailure);
+        }
     }
 
     /// <summary>

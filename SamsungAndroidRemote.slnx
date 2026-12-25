@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/SamsungTv.App/SamsungTv.App.csproj" />
     <Project Path="src/SamsungTv.Cli/SamsungTv.Cli.csproj" />
+    <Project Path="src/SamsungTv.FakeTv/SamsungTv.FakeTv.csproj" />
     <Project Path="src/SamsungTv/SamsungTv.csproj" />
   </Folder>
 </Solution>

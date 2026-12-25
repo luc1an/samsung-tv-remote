@@ -10,10 +10,12 @@ The protocol code is written **once**, in `src/SamsungTv`, targeting plain `net1
 platform dependencies. Three consumers over the project's life:
 
 1. `src/SamsungTv.Cli` — fast iteration, no deploy cycle (current)
-2. MAUI Android app — control surface on the phone (next)
+2. `src/SamsungTv.App` — MAUI Android control surface, `net10.0-android` only (built)
 3. ASP.NET service in Docker on the NAS — always-on automation (later)
 
 MAUI was chosen over Kotlin specifically so the protocol layer is not written twice.
+
+`src/SamsungTv.FakeTv` is not a consumer but a test double — see below.
 
 ## Target device
 
@@ -68,13 +70,44 @@ is off, and enabling it grants sideloading but **not** root.
   `WifiManager.MulticastLock`. Cleartext HTTP to port 8001 needs a network security config
   exception (blocked by default since Android 9). Port 8002 needs a host-scoped trust override.
 
+## Testing without the TV
+
+`src/SamsungTv.FakeTv` is a stand-in television: DIAL, `/api/v2/`, the remote-control channel
+on 8001, AVTransport on 9197 and an SSDP responder on 1900.
+
+```
+dotnet run --project src/SamsungTv.FakeTv
+dotnet run --project src/SamsungTv.Cli -- info 127.0.0.1
+```
+
+It deliberately **references nothing from `SamsungTv`**. Two implementations that share one
+idea of the wire format agree with each other no matter how wrong they both are, so the fake
+re-states the protocol independently; a disagreement between them is a real finding.
+
+It also reproduces the firmware quirks listed above rather than smoothing them over, and
+logs each as `QUIRK` when it bites: `/api/v2/applications` is a 404, a `SetAVTransportURI`
+with empty `CurrentURIMetaData` is accepted and then silently refuses to play, and an unquoted
+`SOAPACTION` returns 401. Code that only works against a forgiving fake is worth nothing here.
+
+Useful flags: `--require-approval` rehearses an unpaired TV rejecting the channel, `--bind`
+listens on the LAN rather than loopback (needs an elevated prompt or a `netsh http add urlacl`
+reservation), `--no-ssdp` leaves port 1900 alone when Windows' SSDP Discovery service has it.
+Android emulators reach the host at `10.0.2.2`, which maps to loopback, so the default bind is
+enough for the app.
+
 ## Status
 
 Verified against the real TV: device info, DIAL app status, AVTransport `GetTransportInfo`,
 SSDP discovery (finds the TV plus a Simaudio MOON 390 at 192.168.1.51).
 
-Written but not yet exercised: WebSocket `key` / `apps` (needs someone at the remote for the
-pairing prompt), DIAL `launch` / `stop`, AVTransport `play`, Wake-on-LAN.
+Verified against `SamsungTv.FakeTv` only — the wire format is right, the firmware's opinion of
+it is still unknown: DIAL `launch` / `stop` / `StopIfRunningAsync`, AVTransport `play` /
+`pause`, WebSocket `key` / `apps` / app launch by id. The Android app has been driven through
+all of these on an emulator against the fake.
+
+Still never exercised anywhere: Wake-on-LAN, the secure 8002 transport and its pairing prompt
+(the fake serves the legacy transport only, and `--require-approval` rehearses a rejection
+rather than an approval).
 
 ## Driving motivation
 

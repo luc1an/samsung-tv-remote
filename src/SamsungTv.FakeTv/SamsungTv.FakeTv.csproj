@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SamsungTv.FakeTv</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Deliberately no reference to SamsungTv. The point of this project is to be an
+       independent second implementation of the wire format: if both sides shared the
+       library's idea of the protocol, agreeing with each other would prove nothing. -->
+
+</Project>
