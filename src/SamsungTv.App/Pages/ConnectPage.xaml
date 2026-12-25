@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:discovery="clr-namespace:SamsungTv.Discovery;assembly=SamsungTv"
+             x:Class="SamsungTv.App.Pages.ConnectPage"
+             BackgroundColor="{StaticResource Shade}"
+             Title="Connect">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="24,32,24,24" RowSpacing="18">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="Find your TV" Style="{StaticResource PageTitle}" />
+            <Label Style="{StaticResource Caption}"
+                   Text="The TV must be on and on this Wi-Fi network." />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="12">
+            <Button x:Name="SearchButton"
+                    Text="Search the network"
+                    Style="{StaticResource PrimaryButton}"
+                    Clicked="OnSearchClicked" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Border Grid.Column="0"
+                        BackgroundColor="{StaticResource Panel}"
+                        StrokeThickness="0"
+                        Padding="14,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="22" />
+                    </Border.StrokeShape>
+                    <Entry x:Name="HostEntry"
+                           Placeholder="or type an address, e.g. 192.168.1.50"
+                           Keyboard="Url"
+                           ClearButtonVisibility="WhileEditing"
+                           TextColor="{StaticResource Ink}"
+                           PlaceholderColor="{StaticResource InkMuted}"
+                           BackgroundColor="Transparent"
+                           FontSize="14"
+                           ReturnType="Go"
+                           Completed="OnHostEntryCompleted" />
+                </Border>
+                <Button Grid.Column="1"
+                        Text="Connect"
+                        Style="{StaticResource PillButton}"
+                        Clicked="OnManualConnectClicked" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2"
+                        x:Name="DeviceList"
+                        SelectionMode="Single"
+                        SelectionChanged="OnDeviceSelected">
+            <CollectionView.EmptyView>
+                <Label Style="{StaticResource Caption}"
+                       HorizontalTextAlignment="Center"
+                       Margin="0,24"
+                       Text="No devices yet. Tap Search, or enter the address shown under&#10;Settings &gt; General &gt; Network &gt; Network Status &gt; IP Settings." />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="discovery:DiscoveredDevice">
+                    <Border BackgroundColor="{StaticResource Panel}"
+                            StrokeThickness="0"
+                            Padding="16,14"
+                            Margin="0,0,0,10">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding FriendlyName}"
+                                   TextColor="{StaticResource Ink}"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="15" />
+                            <Label Text="{Binding Address, StringFormat='{0}'}" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding ModelName}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="3" Spacing="10">
+            <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False"
+                               Color="{StaticResource Accent}" />
+            <Label x:Name="StatusLabel" Style="{StaticResource Caption}"
+                   HorizontalTextAlignment="Center" />
+            <Button x:Name="ForgetButton"
+                    Text="Forget saved TV"
+                    Style="{StaticResource PillButton}"
+                    IsVisible="False"
+                    Clicked="OnForgetClicked" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

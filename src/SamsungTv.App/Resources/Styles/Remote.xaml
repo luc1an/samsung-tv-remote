@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- A remote is used in a dark room, pointed at a bright screen. One dark palette, no
+         light variant: a white flash between presses is worse than ignoring the system theme. -->
+    <Color x:Key="Shade">#101014</Color>
+    <Color x:Key="Panel">#1C1C24</Color>
+    <Color x:Key="PanelRaised">#262630</Color>
+    <Color x:Key="Ink">#F2F2F5</Color>
+    <Color x:Key="InkMuted">#8A8A99</Color>
+    <Color x:Key="Accent">#3F7BF0</Color>
+    <Color x:Key="Danger">#E5484D</Color>
+    <Color x:Key="Good">#3FB950</Color>
+
+    <!-- Round key, as on the physical remote. 64dp clears the 48dp touch-target minimum
+         with room for a thumb that is not looking at the phone. -->
+    <Style x:Key="RemoteKey" TargetType="Button">
+        <Setter Property="WidthRequest" Value="64" />
+        <Setter Property="HeightRequest" Value="64" />
+        <Setter Property="CornerRadius" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="BorderWidth" Value="0" />
+    </Style>
+
+    <Style x:Key="RemoteKeySmall" TargetType="Button" BasedOn="{StaticResource RemoteKey}">
+        <Setter Property="WidthRequest" Value="52" />
+        <Setter Property="HeightRequest" Value="52" />
+        <Setter Property="CornerRadius" Value="26" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="PowerKey" TargetType="Button" BasedOn="{StaticResource RemoteKey}">
+        <Setter Property="BackgroundColor" Value="#3A1C1E" />
+        <Setter Property="TextColor" Value="{StaticResource Danger}" />
+    </Style>
+
+    <Style x:Key="OkKey" TargetType="Button" BasedOn="{StaticResource RemoteKey}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- The D-pad arrows sit inside the ring, so they are square and flush, not round. -->
+    <Style x:Key="PadKey" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderWidth" Value="0" />
+    </Style>
+
+    <!-- Rocker halves: volume and channel, stacked into one pill each. -->
+    <Style x:Key="RockerKey" TargetType="Button">
+        <Setter Property="WidthRequest" Value="72" />
+        <Setter Property="HeightRequest" Value="60" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="BorderWidth" Value="0" />
+    </Style>
+
+    <Style x:Key="PillButton" TargetType="Button">
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource PanelRaised}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="BorderWidth" Value="0" />
+    </Style>
+
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+    </Style>
+
+    <Style x:Key="PageTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{StaticResource InkMuted}" />
+    </Style>
+
+    <Style x:Key="RockerLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+
+  <!-- The TV's own APIs are unencrypted HTTP (DIAL and /api/v2/ on 8001, UPnP SOAP on
+       9197), so cleartext has to be permitted or Android 9+ refuses the request in a way
+       that looks exactly like the TV being offline.
+
+       This cannot be narrowed to the private address ranges: <domain> matches hostnames
+       and *exact* IP literals only — there is no CIDR form, and includeSubdomains does
+       nothing for an address — while the TV's address comes from DHCP and is not known
+       at build time. So it is permitted globally and deliberately.
+
+       The one channel that *is* encrypted, wss://host:8002, is a self-signed TV
+       certificate validated by host rather than by CA; see RemoteControlClient. -->
+  <base-config cleartextTrafficPermitted="true">
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+
+</network-security-config>

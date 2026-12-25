@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SamsungTv.App.Pages.RemotePage"
+             BackgroundColor="{StaticResource Shade}"
+             Title="Remote">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24,20,32" Spacing="22" HorizontalOptions="Center">
+
+            <!-- Status: which TV, and whether the channel is actually up. A remote that has
+                 quietly lost its socket looks identical to one that works until you press a key. -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" WidthRequest="300">
+                <Ellipse Grid.Column="0" x:Name="StateDot"
+                         WidthRequest="10" HeightRequest="10"
+                         VerticalOptions="Center"
+                         Fill="{StaticResource InkMuted}" />
+                <VerticalStackLayout Grid.Column="1" Spacing="1">
+                    <Label x:Name="NameLabel" Text="TV"
+                           TextColor="{StaticResource Ink}"
+                           FontFamily="OpenSansSemibold" FontSize="15" />
+                    <Label x:Name="StateLabel" Style="{StaticResource Caption}" Text="—" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="⌄" Style="{StaticResource RemoteKeySmall}"
+                        FontSize="18" Clicked="OnDevicesClicked" />
+            </Grid>
+
+            <!-- Power / source / mute -->
+            <HorizontalStackLayout Spacing="16" HorizontalOptions="Center">
+                <!-- Spelled out, not U+23FB: the power symbol is absent from Android's
+                     font fallback chain and renders as a tofu box. -->
+                <Button Text="POWER" FontSize="11" Style="{StaticResource PowerKey}"
+                        CommandParameter="KEY_POWER" Clicked="OnKeyClicked" />
+                <Button Text="SOURCE" Style="{StaticResource RemoteKeySmall}" FontSize="11"
+                        CommandParameter="KEY_SOURCE" Clicked="OnKeyClicked" />
+                <Button Text="MUTE" Style="{StaticResource RemoteKeySmall}" FontSize="12"
+                        CommandParameter="KEY_MUTE" Clicked="OnKeyClicked" />
+            </HorizontalStackLayout>
+
+            <!-- D-pad -->
+            <Border BackgroundColor="{StaticResource Panel}" StrokeThickness="0"
+                    WidthRequest="232" HeightRequest="232" HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="116" />
+                </Border.StrokeShape>
+                <Grid RowDefinitions="*,*,*" ColumnDefinitions="*,*,*">
+                    <Button Grid.Row="0" Grid.Column="1" Text="▲" Style="{StaticResource PadKey}"
+                            CommandParameter="KEY_UP" Clicked="OnKeyClicked" />
+                    <Button Grid.Row="1" Grid.Column="0" Text="◀" Style="{StaticResource PadKey}"
+                            CommandParameter="KEY_LEFT" Clicked="OnKeyClicked" />
+                    <Button Grid.Row="1" Grid.Column="2" Text="▶" Style="{StaticResource PadKey}"
+                            CommandParameter="KEY_RIGHT" Clicked="OnKeyClicked" />
+                    <Button Grid.Row="2" Grid.Column="1" Text="▼" Style="{StaticResource PadKey}"
+                            CommandParameter="KEY_DOWN" Clicked="OnKeyClicked" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="OK" Style="{StaticResource OkKey}"
+                            WidthRequest="76" HeightRequest="76" CornerRadius="38"
+                            CommandParameter="KEY_ENTER" Clicked="OnKeyClicked" />
+                </Grid>
+            </Border>
+
+            <!-- Navigation -->
+            <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                <Button Text="BACK" Style="{StaticResource RemoteKeySmall}" FontSize="11"
+                        CommandParameter="KEY_RETURN" Clicked="OnKeyClicked" />
+                <Button Text="⌂" Style="{StaticResource RemoteKeySmall}" FontSize="22"
+                        CommandParameter="KEY_HOME" Clicked="OnKeyClicked" />
+                <Button Text="MENU" Style="{StaticResource RemoteKeySmall}" FontSize="11"
+                        CommandParameter="KEY_MENU" Clicked="OnKeyClicked" />
+                <Button Text="EXIT" Style="{StaticResource RemoteKeySmall}" FontSize="11"
+                        CommandParameter="KEY_EXIT" Clicked="OnKeyClicked" />
+            </HorizontalStackLayout>
+
+            <!-- Volume and channel rockers. Press and hold to repeat. -->
+            <Grid ColumnDefinitions="Auto,*,Auto" WidthRequest="300" HorizontalOptions="Center">
+                <VerticalStackLayout Grid.Column="0" Spacing="6">
+                    <Border BackgroundColor="{StaticResource Panel}" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="36" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout>
+                            <Button Text="＋" Style="{StaticResource RockerKey}"
+                                    CommandParameter="KEY_VOLUP"
+                                    Pressed="OnRepeatPressed" Released="OnRepeatReleased" />
+                            <BoxView HeightRequest="1" Color="{StaticResource Shade}" />
+                            <Button Text="－" Style="{StaticResource RockerKey}"
+                                    CommandParameter="KEY_VOLDOWN"
+                                    Pressed="OnRepeatPressed" Released="OnRepeatReleased" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="VOL" Style="{StaticResource RockerLabel}" />
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1" Text="CH&#10;LIST" Style="{StaticResource RemoteKeySmall}"
+                        FontSize="11" VerticalOptions="Center"
+                        CommandParameter="KEY_CH_LIST" Clicked="OnKeyClicked" />
+
+                <VerticalStackLayout Grid.Column="2" Spacing="6">
+                    <Border BackgroundColor="{StaticResource Panel}" StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="36" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout>
+                            <Button Text="＋" Style="{StaticResource RockerKey}"
+                                    CommandParameter="KEY_CHUP"
+                                    Pressed="OnRepeatPressed" Released="OnRepeatReleased" />
+                            <BoxView HeightRequest="1" Color="{StaticResource Shade}" />
+                            <Button Text="－" Style="{StaticResource RockerKey}"
+                                    CommandParameter="KEY_CHDOWN"
+                                    Pressed="OnRepeatPressed" Released="OnRepeatReleased" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="CH" Style="{StaticResource RockerLabel}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Playback -->
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="◀◀" Style="{StaticResource RemoteKeySmall}" FontSize="13"
+                        CommandParameter="KEY_REWIND" Clicked="OnKeyClicked" />
+                <Button Text="▌▌" Style="{StaticResource RemoteKeySmall}" FontSize="14"
+                        CommandParameter="KEY_PAUSE" Clicked="OnKeyClicked" />
+                <Button Text="▶" Style="{StaticResource RemoteKeySmall}" FontSize="16"
+                        CommandParameter="KEY_PLAY" Clicked="OnKeyClicked" />
+                <Button Text="■" Style="{StaticResource RemoteKeySmall}" FontSize="14"
+                        CommandParameter="KEY_STOP" Clicked="OnKeyClicked" />
+                <Button Text="▶▶" Style="{StaticResource RemoteKeySmall}" FontSize="13"
+                        CommandParameter="KEY_FF" Clicked="OnKeyClicked" />
+            </HorizontalStackLayout>
+
+            <!-- Number pad, hidden until asked for: it is the least used part of a remote
+                 and costs the most vertical space. -->
+            <VerticalStackLayout x:Name="NumberPad" IsVisible="False" Spacing="10"
+                                 HorizontalOptions="Center">
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="1" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_1" Clicked="OnKeyClicked" />
+                    <Button Text="2" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_2" Clicked="OnKeyClicked" />
+                    <Button Text="3" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_3" Clicked="OnKeyClicked" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="4" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_4" Clicked="OnKeyClicked" />
+                    <Button Text="5" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_5" Clicked="OnKeyClicked" />
+                    <Button Text="6" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_6" Clicked="OnKeyClicked" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="7" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_7" Clicked="OnKeyClicked" />
+                    <Button Text="8" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_8" Clicked="OnKeyClicked" />
+                    <Button Text="9" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_9" Clicked="OnKeyClicked" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="PRE" Style="{StaticResource RemoteKeySmall}" FontSize="11" CommandParameter="KEY_PRECH" Clicked="OnKeyClicked" />
+                    <Button Text="0" Style="{StaticResource RemoteKeySmall}" FontSize="18" CommandParameter="KEY_0" Clicked="OnKeyClicked" />
+                    <Button Text="INFO" Style="{StaticResource RemoteKeySmall}" FontSize="11" CommandParameter="KEY_INFO" Clicked="OnKeyClicked" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="Keyboard" Style="{StaticResource PillButton}" Clicked="OnKeyboardClicked" />
+                <Button Text="Apps" Style="{StaticResource PillButton}" Clicked="OnAppsClicked" />
+                <Button x:Name="NumbersToggle" Text="123" Style="{StaticResource PillButton}"
+                        Clicked="OnNumbersClicked" />
+            </HorizontalStackLayout>
+
+            <Label x:Name="ErrorLabel" Style="{StaticResource Caption}" IsVisible="False"
+                   TextColor="{StaticResource Danger}" HorizontalTextAlignment="Center"
+                   WidthRequest="300" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

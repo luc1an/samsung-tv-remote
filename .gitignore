@@ -1,0 +1,25 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+
+# Android build / signing
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# User-specific
+*.user
+*.suo
+.vs/
+.idea/
+*.DotSettings.user
+
+# Local config that may hold a paired TV token or host override
+appsettings.Local.json
+*.local.env
+
+# OS
+Thumbs.db
+.DS_Store

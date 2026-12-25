@@ -1,0 +1,85 @@
+# SamsungAndroidRemote
+
+Control a Samsung Tizen TV over the LAN. Shared C# protocol library, driven first from a
+console app, then from a .NET MAUI Android app, and eventually from a container on a Synology
+NAS. The library is the deliverable; the apps are consumers of it.
+
+## Why this structure
+
+The protocol code is written **once**, in `src/SamsungTv`, targeting plain `net10.0` with no
+platform dependencies. Three consumers over the project's life:
+
+1. `src/SamsungTv.Cli` — fast iteration, no deploy cycle (current)
+2. MAUI Android app — control surface on the phone (next)
+3. ASP.NET service in Docker on the NAS — always-on automation (later)
+
+MAUI was chosen over Kotlin specifically so the protocol layer is not written twice.
+
+## Target device
+
+| | |
+|---|---|
+| Model | Samsung UE65KS7002 (`16_JAZZM_UHD`), 2016 KS-series |
+| OS | Tizen, `msfVersion` 2.1.0 |
+| Address | 192.168.1.50 (DHCP — use SSDP, do not hardcode) |
+| MAC | `AA:BB:CC:DD:EE:FF` |
+| Link | Wired Ethernet, 3840x2160 |
+
+Set `SAMSUNG_TV_HOST=192.168.1.50` to avoid passing the host to every CLI command.
+
+## API surface, as verified on this firmware
+
+| Port | Interface | Notes |
+|---|---|---|
+| 8001 | `/api/v2/` device info | Plain HTTP, no auth. Undocumented, no OpenAPI exists. |
+| 8001 | DIAL 2.0 | `/ws/apps/{app}` GET status, POST launch, DELETE `/run` stop. Real published standard. |
+| 8002 | `samsung.remote.control` | WebSocket, self-signed cert, token pairing. |
+| 9197 | UPnP AVTransport | SOAP. Self-describing at `/AVTransport_1.xml` — 19 actions. |
+| 1900 | SSDP | Discovery. |
+
+Ports 80, 443, 4443, 9090, 55000 are closed. 26101 (sdb / Developer Mode) is closed — dev mode
+is off, and enabling it grants sideloading but **not** root.
+
+## Firmware quirks that will cost you time
+
+- **`/api/v2/applications` returns 404** on this firmware. It works on 2020+ models. Enumerate
+  apps via the WebSocket `ed.installedApp.get` event instead.
+- **AVTransport needs DIDL-Lite metadata.** 2016 firmware refuses to play when
+  `CurrentURIMetaData` is empty, and it fails by doing nothing rather than returning a SOAP
+  fault. If `play` silently no-ops, suspect `protocolInfo` / `upnp:class`, not the plumbing.
+- **Try the legacy WebSocket first.** `ws://host:8001/api/v2/channels/samsung.remote.control`
+  often works on msfVersion 2.1.0 with no token and no on-screen prompt. The secure path on
+  8002 pops an "allow this device?" dialog that someone must accept with the physical remote,
+  then returns a token — persist it or you will be prompted again.
+- **`SOAPACTION` must be quoted** or the renderer returns 401/412.
+- **Wake-on-LAN needs "Network Standby"** enabled on the TV. Reliable over Ethernet.
+
+## Environment gotchas
+
+- `global.json` pins SDK **10.0.405**. Without it the toolchain silently selects the .NET 11
+  preview, which conflicts with the MAUI 10.0.x workload manifests.
+- Workloads present: `android`, `ios`, `maccatalyst`, `maui-windows`. **`maui-android` is
+  missing** — `dotnet workload install maui-android` before the first Android build.
+- **Multicast on a multi-homed host**: this dev box has Hyper-V/WSL adapters on 172.17.x and
+  172.20.x. Binding SSDP to `IPAddress.Any` sends out a virtual adapter and receives nothing,
+  with no error. `SsdpDiscovery` now sends from every eligible interface explicitly and sets
+  `MulticastInterface`. Do not regress this.
+- **Android**: SSDP needs `CHANGE_WIFI_MULTICAST_STATE` *and* an acquired
+  `WifiManager.MulticastLock`. Cleartext HTTP to port 8001 needs a network security config
+  exception (blocked by default since Android 9). Port 8002 needs a host-scoped trust override.
+
+## Status
+
+Verified against the real TV: device info, DIAL app status, AVTransport `GetTransportInfo`,
+SSDP discovery (finds the TV plus a Simaudio MOON 390 at 192.168.1.51).
+
+Written but not yet exercised: WebSocket `key` / `apps` (needs someone at the remote for the
+pairing prompt), DIAL `launch` / `stop`, AVTransport `play`, Wake-on-LAN.
+
+## Driving motivation
+
+Beyond learning the API: time-based parental control over the Netflix app. The enforcement
+must run on the NAS, **not** in the phone app — a schedule that lives on the phone stops
+working the moment the phone leaves the LAN. `DialClient.StopIfRunningAsync` is the primitive
+that watchdog is built on. The phone app is a control surface (override, status), not the
+enforcer.

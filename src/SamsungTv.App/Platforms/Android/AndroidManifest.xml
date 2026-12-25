@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- The TV speaks plain HTTP on 8001 (DIAL + /api/v2/) and 9197 (UPnP SOAP), which
+       Android 9+ blocks by default. Permitted in Resources/xml/network_security_config.xml. -->
+  <application android:allowBackup="true"
+               android:icon="@mipmap/appicon"
+               android:roundIcon="@mipmap/appicon_round"
+               android:supportsRtl="true"
+               android:networkSecurityConfig="@xml/network_security_config" />
+
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+  <!-- Haptics on each key press. Undeclared, HapticFeedback throws PermissionException
+       rather than degrading, which takes the app down on the first press. -->
+  <uses-permission android:name="android.permission.VIBRATE" />
+
+  <!-- Required for SSDP. Without it the socket opens and binds happily and simply never
+       receives a datagram — see SsdpDiscovery's remarks. A MulticastLock must also be
+       held at runtime; see Platforms/Android/MulticastLease.cs. -->
+  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+</manifest>

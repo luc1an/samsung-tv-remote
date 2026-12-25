@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:remote="clr-namespace:SamsungTv.Remote;assembly=SamsungTv"
+             x:Class="SamsungTv.App.Pages.AppsPage"
+             BackgroundColor="{StaticResource Shade}"
+             Title="Apps">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20,24,20,20" RowSpacing="14">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Text="Apps on the TV" Style="{StaticResource PageTitle}" />
+            <Label Style="{StaticResource Caption}" Text="Tap to launch." />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" x:Name="AppList"
+                        SelectionMode="Single"
+                        SelectionChanged="OnAppSelected">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="remote:InstalledApp">
+                    <Border BackgroundColor="{StaticResource Panel}"
+                            StrokeThickness="0" Padding="16,14" Margin="0,0,0,8">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Name}"
+                                   TextColor="{StaticResource Ink}"
+                                   FontFamily="OpenSansSemibold" FontSize="15" />
+                            <Label Text="{Binding AppId}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="10">
+            <ActivityIndicator x:Name="Busy" IsRunning="True" IsVisible="True"
+                               Color="{StaticResource Accent}" />
+            <Label x:Name="StatusLabel" Style="{StaticResource Caption}"
+                   HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>
