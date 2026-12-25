@@ -3,10 +3,14 @@ using System.Collections.Concurrent;
 namespace SamsungTv.FakeTv;
 
 /// <summary>An app the fake TV claims to have installed.</summary>
-public sealed class FakeApp(string appId, string name, string dialName, bool isLocked = false)
+public sealed class FakeApp(
+    string appId, string name, string dialName, bool isLocked = false, int appType = 2)
 {
     public string AppId { get; } = appId;
     public string Name { get; } = name;
+
+    /// <summary>2 for an installed app; the real set reports 4 for the built-in Web Browser.</summary>
+    public int AppType { get; } = appType;
 
     /// <summary>
     /// DIAL addresses apps by name ("Netflix"), the WebSocket channel by numeric id. The same
@@ -25,14 +29,26 @@ public sealed class FakeApp(string appId, string name, string dialName, bool isL
 /// </summary>
 public sealed class FakeTvState(FakeTvOptions options)
 {
+    // Transcribed from the real UE65KS7002 via ed.installedApp.get, ids included. Invented ids
+    // were actively misleading: the guessed list had 11101200001 as YouTube when it is in fact
+    // Netflix, so any code keyed on an id agreed with the fake and would have failed on the set.
     private readonly ConcurrentDictionary<string, FakeApp> _apps = new(
         new[]
         {
-            new FakeApp("11101200001", "YouTube", "YouTube"),
-            new FakeApp("3201907018807", "Netflix", "Netflix"),
-            new FakeApp("3201606009684", "Prime Video", "AmazonInstantVideo"),
-            new FakeApp("3201907018784", "Disney+", "Disney"),
-            new FakeApp("3202203026841", "Settings", "Settings", isLocked: true),
+            new FakeApp("11101200001", "Netflix", "Netflix"),
+            new FakeApp("111299001912", "YouTube", "YouTube"),
+            new FakeApp("3201512006785", "Prime Video", "AmazonInstantVideo"),
+            new FakeApp("3201901017640", "Disney+", "Disney"),
+            new FakeApp("3201606009684", "Spotify - Music and Podcasts", "Spotify"),
+            new FakeApp("3201601007230", "HBO Max", "HBOMax"),
+            new FakeApp("3201511006428", "Rakuten TV", "RakutenTV"),
+            new FakeApp("20162100006", "e-Manual", "eManual"),
+            new FakeApp("org.tizen.browser", "Web Browser", "Browser", appType: 4),
+
+            // Synthetic. No app on the real set reported is_lock, but clients filter on it, so
+            // the fake keeps one locked entry to exercise that path. Marked as invented rather
+            // than passed off as observed.
+            new FakeApp("3209999000001", "Parental Lock Demo", "ParentalLockDemo", isLocked: true),
         }.ToDictionary(app => app.AppId));
 
     public FakeTvOptions Options { get; } = options;

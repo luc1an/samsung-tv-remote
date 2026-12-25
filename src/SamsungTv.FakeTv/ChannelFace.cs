@@ -181,7 +181,7 @@ public sealed class ChannelFace(FakeTvState state, FakeTvOptions options)
                         {
                             appId = app.AppId,
                             name = app.Name,
-                            app_type = 2,
+                            app_type = app.AppType,
                             is_lock = app.IsLocked
                         })
                     }
