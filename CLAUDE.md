@@ -24,7 +24,7 @@ MAUI was chosen over Kotlin specifically so the protocol layer is not written tw
 | Model | Samsung UE65KS7002 (`16_JAZZM_UHD`), 2016 KS-series |
 | OS | Tizen, `msfVersion` 2.1.0 |
 | Address | 192.168.1.50 (DHCP — use SSDP, do not hardcode) |
-| MAC | `AA:BB:CC:DD:EE:FF` |
+| MAC | `AA:BB:CC:DD:EE:FF` (placeholder — the real one is deliberately not in this repo) |
 | Link | Wired Ethernet, 3840x2160 |
 
 Set `SAMSUNG_TV_HOST=192.168.1.50` to avoid passing the host to every CLI command.
@@ -77,6 +77,8 @@ is off, and enabling it grants sideloading but **not** root.
   separately addresses apps by *name*, so each app has two identities.
 - **`SOAPACTION` must be quoted** or the renderer returns 401/412.
 - **Wake-on-LAN needs "Network Standby"** enabled on the TV. Reliable over Ethernet.
+  The MAC in the table above is a placeholder: read the real one off the set under
+  Settings > Support > About This TV, or take `wifiMac` from the `/api/v2/` response.
 
 ## Environment gotchas
 
