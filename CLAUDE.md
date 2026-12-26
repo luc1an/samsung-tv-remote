@@ -23,11 +23,12 @@ MAUI was chosen over Kotlin specifically so the protocol layer is not written tw
 |---|---|
 | Model | Samsung UE65KS7002 (`16_JAZZM_UHD`), 2016 KS-series |
 | OS | Tizen, `msfVersion` 2.1.0 |
-| Address | 192.168.1.50 (DHCP — use SSDP, do not hardcode) |
+| Address | DHCP — discover it over SSDP, never hardcode it. `192.168.1.50` below is an example. |
 | MAC | `AA:BB:CC:DD:EE:FF` (placeholder — the real one is deliberately not in this repo) |
 | Link | Wired Ethernet, 3840x2160 |
 
-Set `SAMSUNG_TV_HOST=192.168.1.50` to avoid passing the host to every CLI command.
+Set `SAMSUNG_TV_HOST=<your TV's address>` to avoid passing the host to every CLI command.
+Addresses in this file are examples; no real address from the author's LAN is in the repo.
 
 ## API surface, as verified on this firmware
 
